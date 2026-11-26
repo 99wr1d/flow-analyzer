@@ -56,10 +56,17 @@ nsis:
   multiLanguageInstaller: true
 mac:
   category: public.app-category.video
+  icon: build/icon.png
+  # Архитектура задаётся флагом при сборке (--x64 / --arm64).
+  target: dmg
+  # Подпись ad-hoc (без сертификата Apple): без неё приложение на Apple Silicon не запускается.
+  # С ad-hoc hardened runtime не даёт загрузить Electron Framework, поэтому он выключен.
+  identity: '-'
+  hardenedRuntime: false
   entitlementsInherit: build/entitlements.mac.plist
   notarize: false
 dmg:
-  artifactName: FlowAnalyzer-${version}.${ext}
+  artifactName: FlowAnalyzer-${version}-${arch}.${ext}
 linux:
   target:
     - AppImage
