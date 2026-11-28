@@ -88,3 +88,12 @@ export function snapFps(estimate: number): number {
   }
   return Math.abs(estimate - best) / best < 0.007 ? best : Math.round(estimate * 100) / 100
 }
+
+/**
+ * Номер кадра по метке показанного кадра (mediaTime из requestVideoFrameCallback). Метка — начало кадра, округлённое
+ * до микросекунды, иногда вниз: простое floor при 29,97 к/с давало каждому третьему кадру номер предыдущего, и
+ * движущиеся рисунки дёргались. Запас в четверть кадра это закрывает.
+ */
+export function frameOfMediaTime(mediaTime: number, fps: number): number {
+  return Math.floor(Math.max(0, mediaTime) * (fps > 0 ? fps : 25) + 0.25)
+}

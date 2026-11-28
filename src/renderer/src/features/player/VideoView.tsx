@@ -2,6 +2,7 @@ import { useCallback, useEffect } from 'react'
 import { ru } from '../../i18n/ru'
 import { usePlayerStore } from '../../store/playerStore'
 import { startFpsEstimate } from './fpsEstimator'
+import { handleScrubSeeked, scrubPending } from './scrubber'
 import { handleSeeked } from './stepper'
 import { getVideoElement, setVideoElement } from './videoElement'
 
@@ -31,7 +32,8 @@ export function VideoView({ id, url }: { id: string; url: string }): React.JSX.E
     let frame = 0
     const tick = (): void => {
       const el = getVideoElement()
-      if (el) usePlayerStore.getState().setCurrentTime(el.currentTime)
+      // Пока перемотка протяжкой не догнала мышь, бегунок не возвращаем назад.
+      if (el && !scrubPending()) usePlayerStore.getState().setCurrentTime(el.currentTime)
       frame = requestAnimationFrame(tick)
     }
     frame = requestAnimationFrame(tick)
@@ -58,9 +60,12 @@ export function VideoView({ id, url }: { id: string; url: string }): React.JSX.E
         s.setPlaying(false)
         s.setCurrentTime(e.currentTarget.currentTime)
       }}
-      onTimeUpdate={(e) => usePlayerStore.getState().setCurrentTime(e.currentTarget.currentTime)}
+      onTimeUpdate={(e) => {
+        if (!scrubPending()) usePlayerStore.getState().setCurrentTime(e.currentTarget.currentTime)
+      }}
       onSeeked={(e) => {
         handleSeeked(e.currentTarget)
+        handleScrubSeeked(e.currentTarget)
         usePlayerStore.getState().setCurrentTime(e.currentTarget.currentTime)
       }}
       onRateChange={(e) => usePlayerStore.getState().setPlaybackRate(e.currentTarget.playbackRate)}

@@ -6,6 +6,7 @@ import { create } from 'zustand'
 import { isMoving, resolveAt } from '../../../../shared/animation'
 import type { Annotation } from '../../../../shared/annotations'
 import { usePlayerStore } from '../../store/playerStore'
+import { frameOfMediaTime } from '../player/frames'
 import { getVideoElement } from '../player/videoElement'
 
 type FrameVideo = HTMLVideoElement & {
@@ -70,7 +71,7 @@ export function useAnimClockDriver(): void {
     if (!video?.requestVideoFrameCallback) return
     let handle = 0
     const onFrame = (_now: number, metadata: { mediaTime: number }): void => {
-      setFrame(frameOfTime(metadata.mediaTime, usePlayerStore.getState().fps))
+      setFrame(frameOfMediaTime(metadata.mediaTime, usePlayerStore.getState().fps))
       handle = video.requestVideoFrameCallback!(onFrame)
     }
     handle = video.requestVideoFrameCallback(onFrame)

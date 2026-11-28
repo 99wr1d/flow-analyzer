@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { clamp } from './format'
-import { seekTo } from './videoElement'
+import { dragSeekTo } from './videoElement'
 import { usePlayerStore } from '../../store/playerStore'
 
 type PointerHandler = (e: React.PointerEvent<HTMLElement>) => void
@@ -10,7 +10,7 @@ function seekFromEvent(e: React.PointerEvent<HTMLElement>): void {
   const rect = e.currentTarget.getBoundingClientRect()
   if (duration <= 0 || rect.width <= 0) return
   const fraction = clamp((e.clientX - rect.left) / rect.width, 0, 1)
-  seekTo(fraction * duration)
+  dragSeekTo(fraction * duration)
 }
 
 /** Нажатие и перетаскивание по горизонтальной полосе = перемотка. Возвращает обработчики для элемента. */
