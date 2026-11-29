@@ -1,1 +1,2 @@
-*.snap text eol=lf
+# Все текстовые файлы в рабочей копии с LF (как в .editorconfig), в том числе на Windows.
+* text=auto eol=lf
