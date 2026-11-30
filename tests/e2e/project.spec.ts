@@ -26,7 +26,8 @@ import {
   seekVideo,
   stubDialog,
   stubSaveDialog,
-  videoState
+  videoState,
+  keyLabel
 } from './helpers'
 
 type Ctx = { app: ElectronApplication; win: Page; userData: string }
@@ -159,10 +160,10 @@ test.describe('проекты', () => {
       await seekVideo(win, 4.2)
       await openMenu(win)
       await expect(win.getByTestId('menu-save')).toBeEnabled()
-      await expect(win.getByTestId('menu-save')).toContainText('Ctrl+S')
-      await expect(win.getByTestId('menu-save-as')).toContainText('Ctrl+Shift+S')
-      await expect(win.getByTestId('menu-open')).toContainText('Ctrl+Shift+O')
-      await expect(win.getByTestId('menu-new')).toContainText('Ctrl+N')
+      await expect(win.getByTestId('menu-save')).toContainText(keyLabel('Ctrl+S'))
+      await expect(win.getByTestId('menu-save-as')).toContainText(keyLabel('Ctrl+Shift+S'))
+      await expect(win.getByTestId('menu-open')).toContainText(keyLabel('Ctrl+Shift+O'))
+      await expect(win.getByTestId('menu-new')).toContainText(keyLabel('Ctrl+N'))
       await shot(win, 'project-menu')
       await win.keyboard.press('Escape')
 
@@ -763,10 +764,10 @@ test.describe('проекты', () => {
           `[data-testid="hotkey-field"][data-command="${id}"] [data-testid="hotkey-value"]`
         )
       await expect(win.locator('.keys-group__title', { hasText: 'Проект' })).toBeVisible()
-      await expect(value('project:save')).toHaveText('Ctrl+S')
-      await expect(value('project:save-as')).toHaveText('Ctrl+Shift+S')
-      await expect(value('project:open')).toHaveText('Ctrl+Shift+O')
-      await expect(value('project:new')).toHaveText('Ctrl+N')
+      await expect(value('project:save')).toHaveText(keyLabel('Ctrl+S'))
+      await expect(value('project:save-as')).toHaveText(keyLabel('Ctrl+Shift+S'))
+      await expect(value('project:open')).toHaveText(keyLabel('Ctrl+Shift+O'))
+      await expect(value('project:new')).toHaveText(keyLabel('Ctrl+N'))
       await expect(
         win.locator('[data-testid="keys-row"][data-command="project:new"] .keys-row__label')
       ).toHaveText('Новый проект')
@@ -775,7 +776,7 @@ test.describe('проекты', () => {
       // Переназначаем «Сохранить» на Ctrl+Alt+K.
       await win.locator('[data-testid="hotkey-edit"][data-command="project:save"]').click()
       await win.keyboard.press('Control+Alt+KeyK')
-      await expect(value('project:save')).toHaveText('Ctrl+Alt+K')
+      await expect(value('project:save')).toHaveText(keyLabel('Ctrl+Alt+K'))
       await win.getByTestId('settings-save').click()
       await expect(win.getByTestId('settings-dialog')).toHaveCount(0)
 

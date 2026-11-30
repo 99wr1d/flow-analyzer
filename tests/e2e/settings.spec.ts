@@ -11,7 +11,8 @@ import {
   makeUserData,
   seekVideo,
   stubDialog,
-  videoState
+  videoState,
+  keyLabel
 } from './helpers'
 
 type Ctx = { app: ElectronApplication; win: Page; userData: string }
@@ -49,7 +50,10 @@ test.describe('настройки', () => {
     const ctx = await launch()
     const { app, win } = ctx
     try {
-      await expect(win.getByTestId('open-settings')).toHaveAttribute('title', 'Настройки (Ctrl+,)')
+      await expect(win.getByTestId('open-settings')).toHaveAttribute(
+        'title',
+        keyLabel('Настройки (Ctrl+,)')
+      )
       await openSettings(win)
       await expect(dialog(win)).toHaveAttribute('aria-modal', 'true')
       await expect(win.getByTestId('settings-tab-tags')).toHaveAttribute('aria-selected', 'true')
@@ -59,7 +63,7 @@ test.describe('настройки', () => {
       await win.getByTestId('settings-tab-keys').click()
       await expect(win.getByTestId('settings-tab-keys')).toHaveAttribute('aria-selected', 'true')
       await expect(hotkeyValue(win, 'playback:toggle')).toHaveText('Пробел')
-      await expect(hotkeyValue(win, 'general:redo')).toHaveText('Ctrl+YCtrl+Shift+Z')
+      await expect(hotkeyValue(win, 'general:redo')).toHaveText(keyLabel('Ctrl+YCtrl+Shift+Z'))
       await expect(hotkeyValue(win, 'tag:goal')).toHaveText('7')
       await win.screenshot({ path: join(SHOTS, `settings-keys${SUFFIX}.png`) })
 

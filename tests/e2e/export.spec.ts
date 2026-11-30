@@ -15,7 +15,8 @@ import {
   launch,
   makeUserData,
   seekVideo,
-  stubDialog
+  stubDialog,
+  keyLabel
 } from './helpers'
 
 type Ctx = { app: ElectronApplication; win: Page; userData: string }
@@ -168,7 +169,7 @@ test.describe('экспорт клипов', () => {
       await win.getByTestId('settings-tab-keys').click()
       const row = win.locator('[data-testid="keys-row"][data-command="export:open"]')
       await expect(row).toBeVisible()
-      await expect(row.getByTestId('hotkey-value')).toHaveText('Ctrl+E')
+      await expect(row.getByTestId('hotkey-value')).toHaveText(keyLabel('Ctrl+E'))
     } finally {
       await app.close()
     }

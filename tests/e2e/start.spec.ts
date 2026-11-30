@@ -23,7 +23,8 @@ import {
   saveDialogCalls,
   seekVideo,
   stubDialog,
-  stubSaveDialog
+  stubSaveDialog,
+  keyLabel
 } from './helpers'
 import {
   cardByTitle,
@@ -806,7 +807,7 @@ test.describe('стартовый экран', () => {
       await win.getByRole('tab', { name: 'Горячие клавиши' }).click()
       const row = win.locator('[data-testid="keys-row"][data-command="project:home"]')
       await expect(row).toContainText('На главную')
-      await expect(row).toContainText('Ctrl+H')
+      await expect(row).toContainText(keyLabel('Ctrl+H'))
       await win.getByTestId('settings-cancel').click()
       await closeWindow(app)
       await app.waitForEvent('close')

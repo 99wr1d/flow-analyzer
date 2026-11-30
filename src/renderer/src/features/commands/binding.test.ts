@@ -106,3 +106,17 @@ describe('сочетания клавиш', () => {
     expect(isAssignable(makeBinding('KeyQ'))).toBe(true)
   })
 })
+
+describe('подписи клавиш на Mac', () => {
+  it('Ctrl показывается как Cmd, Alt как Option', () => {
+    const b = makeBinding('KeyZ', { ctrl: true, alt: true, shift: true })
+    expect(formatBinding(b, true)).toBe('Cmd+Option+Shift+Z')
+    expect(formatBinding(b, false)).toBe('Ctrl+Alt+Shift+Z')
+  })
+
+  it('список сочетаний тоже переводится, а в файле настроек остаётся Ctrl', () => {
+    const b = makeBinding('KeyS', { ctrl: true })
+    expect(formatBindings([b, makeBinding('Delete')], true)).toBe('Cmd+S / Delete')
+    expect(serializeBinding(b)).toBe('Ctrl+KeyS')
+  })
+})

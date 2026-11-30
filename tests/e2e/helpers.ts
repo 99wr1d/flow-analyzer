@@ -227,3 +227,7 @@ export async function crashApp(app: ElectronApplication): Promise<void> {
   // Пока дочерние процессы не завершились, папка данных занята.
   await new Promise((resolve) => setTimeout(resolve, 500))
 }
+
+/** Подпись сочетания так, как её показывает приложение на этой системе (на Mac: Cmd и Option). */
+export const keyLabel = (text: string): string =>
+  process.platform === 'darwin' ? text.replace(/Ctrl/g, 'Cmd').replace(/Alt/g, 'Option') : text

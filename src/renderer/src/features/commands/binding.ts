@@ -1,6 +1,7 @@
 // Сочетания клавиш: разбор, сравнение и подписи. Чистые функции без доступа к DOM-состоянию.
 // Клавиша задаётся физическим кодом (KeyboardEvent.code), поэтому всё работает и в русской раскладке.
 import type { Binding } from '../../../../shared/settings'
+import { altName, IS_MAC, modName } from '../../i18n/keyNames'
 
 export type { Binding }
 
@@ -123,15 +124,20 @@ export function codeLabel(code: string): string {
   return code
 }
 
-/** «Ctrl+Shift+Z», «Пробел», «←». */
-export function formatBinding(b: Binding): string {
-  return [b.ctrl ? 'Ctrl' : '', b.alt ? 'Alt' : '', b.shift ? 'Shift' : '', codeLabel(b.code)]
+/** «Ctrl+Shift+Z», «Пробел», «←»; на Mac «Cmd+Shift+Z». */
+export function formatBinding(b: Binding, mac: boolean = IS_MAC): string {
+  return [
+    b.ctrl ? modName(mac) : '',
+    b.alt ? altName(mac) : '',
+    b.shift ? 'Shift' : '',
+    codeLabel(b.code)
+  ]
     .filter(Boolean)
     .join('+')
 }
 
-export function formatBindings(list: readonly Binding[]): string {
-  return list.map(formatBinding).join(' / ')
+export function formatBindings(list: readonly Binding[], mac: boolean = IS_MAC): string {
+  return list.map((b) => formatBinding(b, mac)).join(' / ')
 }
 
 /** Клавиши, которые нельзя назначать: они нужны для перемещения по интерфейсу. */
