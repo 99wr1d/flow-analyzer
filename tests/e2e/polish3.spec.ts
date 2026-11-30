@@ -3,7 +3,16 @@
 import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 import { join } from 'path'
-import { SHOTS, SUFFIX, fixture, launch, makeUserData, seekVideo, stubDialog } from './helpers'
+import {
+  SHOTS,
+  SUFFIX,
+  fixture,
+  launch,
+  makeUserData,
+  seekVideo,
+  stubDialog,
+  keyLabel
+} from './helpers'
 import { createProject, seedProject } from './startHelpers'
 import { W, layerBox, openPitch } from './pitchHelpers'
 import { parseHex, rgbToU, rgbToV } from '../../src/shared/grassKey'
@@ -150,7 +159,7 @@ test.describe('разметка поля: отмена и поле вокруг 
       await win.keyboard.press('Alt+Control+Shift+ArrowLeft')
       const d = await pointCenter(win, 0)
       expect(c.x - d.x).toBeCloseTo(50 * perVideoPx, 0)
-      await expect(win.getByTestId('cal-offframe-hint')).toContainText('+Ctrl (50)')
+      await expect(win.getByTestId('cal-offframe-hint')).toContainText(keyLabel('+Ctrl (50)'))
 
       // Перетаскивание существующей точки в свободное поле за краем картинки (и дальше, поверх панели).
       const target = { x: layer.x - 60, y: layer.y - 25 }

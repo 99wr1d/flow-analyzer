@@ -14,7 +14,8 @@ import {
   stubDialog,
   stubSaveDialog,
   saveDialogCalls,
-  videoState
+  videoState,
+  keyLabel
 } from './helpers'
 
 type Ctx = { app: ElectronApplication; win: Page; userData: string }
@@ -79,7 +80,7 @@ test.describe('статистика', () => {
       const row = win.locator('[data-testid="keys-row"][data-command="stats:open"]')
       await expect(row).toBeVisible()
       await expect(row).toContainText('Статистика')
-      await expect(row).toContainText('Ctrl')
+      await expect(row).toContainText(keyLabel('Ctrl'))
       await expect(win.getByRole('region', { name: 'Анализ' })).toBeVisible()
     } finally {
       await app.close()
@@ -91,7 +92,7 @@ test.describe('статистика', () => {
     try {
       const button = win.getByTestId('stats-open')
       await expect(button).toBeEnabled()
-      await expect(button).toHaveAttribute('title', /Ctrl\+I/)
+      await expect(button).toHaveAttribute('title', new RegExp(keyLabel('Ctrl') + '\\+I'))
       await button.click()
       await expect(dialog(win)).toBeVisible()
       await expect(win.getByTestId('stats-empty')).toContainText(
@@ -371,7 +372,10 @@ test.describe('статистика', () => {
       await expect(dialog(win)).toHaveCount(0)
       await win.keyboard.press('Control+j')
       await expect(dialog(win)).toBeVisible()
-      await expect(win.getByTestId('stats-open')).toHaveAttribute('title', /Ctrl\+J/)
+      await expect(win.getByTestId('stats-open')).toHaveAttribute(
+        'title',
+        new RegExp(keyLabel('Ctrl') + '\\+J')
+      )
     } finally {
       await app.close()
     }
