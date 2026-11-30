@@ -23,7 +23,7 @@ const ASK_FAST = fixture('stub-three-ask-fast.json')
 const AMBIGUOUS = fixture('stub-three-ambiguous.json')
 
 const shot = (win: Page, name: string): Promise<Buffer> =>
-  win.screenshot({ path: join(SHOTS, `link-tracking-${name}${SUFFIX}.png`) })
+  win.screenshot({ scale: 'css', path: join(SHOTS, `link-tracking-${name}${SUFFIX}.png`) })
 
 interface Pts {
   points: Array<{ x: number; y: number }>

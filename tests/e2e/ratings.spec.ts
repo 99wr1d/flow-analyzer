@@ -19,7 +19,7 @@ import { addEpisode, quickOpen, seedProject, type Ctx } from './startHelpers'
 // Небольшая пауза: переходы цвета у кнопок должны закончиться, иначе на снимке они «наполовину».
 const shot = async (win: Page, name: string): Promise<Buffer> => {
   await win.waitForTimeout(300)
-  return win.screenshot({ path: join(SHOTS, `${name}${SUFFIX}.png`) })
+  return win.screenshot({ scale: 'css', path: join(SHOTS, `${name}${SUFFIX}.png`) })
 }
 
 const list = (win: Page) => win.getByTestId('episode-list')

@@ -58,14 +58,14 @@ test.describe('настройки', () => {
       await expect(dialog(win)).toHaveAttribute('aria-modal', 'true')
       await expect(win.getByTestId('settings-tab-tags')).toHaveAttribute('aria-selected', 'true')
       await expect(win.getByTestId('tag-row')).toHaveCount(9)
-      await win.screenshot({ path: join(SHOTS, `settings-tags${SUFFIX}.png`) })
+      await win.screenshot({ scale: 'css', path: join(SHOTS, `settings-tags${SUFFIX}.png`) })
 
       await win.getByTestId('settings-tab-keys').click()
       await expect(win.getByTestId('settings-tab-keys')).toHaveAttribute('aria-selected', 'true')
       await expect(hotkeyValue(win, 'playback:toggle')).toHaveText('Пробел')
       await expect(hotkeyValue(win, 'general:redo')).toHaveText(keyLabel('Ctrl+YCtrl+Shift+Z'))
       await expect(hotkeyValue(win, 'tag:goal')).toHaveText('7')
-      await win.screenshot({ path: join(SHOTS, `settings-keys${SUFFIX}.png`) })
+      await win.screenshot({ scale: 'css', path: join(SHOTS, `settings-keys${SUFFIX}.png`) })
 
       // Табуляция по кругу остаётся внутри окна.
       for (let i = 0; i < 60; i++) {
@@ -108,7 +108,7 @@ test.describe('настройки', () => {
       // Запись клавиши: Esc отменяет запись, не закрывая окно.
       await hotkeyEdit(win, 'tag:attack').click()
       await expect(win.getByTestId('hotkey-capturing')).toBeVisible()
-      await win.screenshot({ path: join(SHOTS, `settings-capture${SUFFIX}.png`) })
+      await win.screenshot({ scale: 'css', path: join(SHOTS, `settings-capture${SUFFIX}.png`) })
       await win.keyboard.press('Escape')
       await expect(win.getByTestId('hotkey-capturing')).toHaveCount(0)
       await expect(dialog(win)).toBeVisible()
@@ -122,7 +122,7 @@ test.describe('настройки', () => {
       await expect(conflict).toContainText('Пробел')
       await expect(conflict).toContainText('«Пуск / пауза»')
       await expect(hotkeyValue(win, 'tag:attack')).toHaveText('1')
-      await win.screenshot({ path: join(SHOTS, `settings-conflict${SUFFIX}.png`) })
+      await win.screenshot({ scale: 'css', path: join(SHOTS, `settings-conflict${SUFFIX}.png`) })
       await win.getByTestId('hotkey-conflict-cancel').click()
       await expect(conflict).toHaveCount(0)
       await expect(hotkeyValue(win, 'tag:attack')).toHaveText('1')
@@ -393,7 +393,7 @@ test.describe('настройки', () => {
       await openVideo(ctx)
       await expect(win.getByTestId('tag-button')).toHaveCount(9)
       await expect(win.getByTestId('tag-button').first()).toContainText('Атака')
-      await win.screenshot({ path: join(SHOTS, `settings-corrupt${SUFFIX}.png`) })
+      await win.screenshot({ scale: 'css', path: join(SHOTS, `settings-corrupt${SUFFIX}.png`) })
 
       const files = readdirSync(userData)
       const backup = files.find((f) => f.startsWith('settings.corrupt-'))

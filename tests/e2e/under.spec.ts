@@ -33,9 +33,9 @@ type Ctx = { app: ElectronApplication; win: Page; userData: string; projectsDir:
 type Rgb = [number, number, number]
 
 const shot = (win: Page, name: string): Promise<Buffer> =>
-  win.screenshot({ path: join(SHOTS, `under-${name}${SUFFIX}.png`) })
+  win.screenshot({ scale: 'css', path: join(SHOTS, `under-${name}${SUFFIX}.png`) })
 const png = async (win: Page, name: string): Promise<Pixels> =>
-  readPng(await win.screenshot(), SHOTS, `under-px-${name}`)
+  readPng(await win.screenshot({ scale: 'css' }), SHOTS, `under-px-${name}`)
 
 const canvasOf = (win: Page): Locator => win.getByTestId('under-canvas')
 const luma = ([r, g, b]: Rgb): number => 0.299 * r + 0.587 * g + 0.114 * b
@@ -415,7 +415,9 @@ test.describe('рисунки под игроками', () => {
       // Правим настройки: проект становится «грязным».
       await win.getByTestId('grass-button').click()
       await win.getByTestId('grass-eyedropper').click()
+      await expect(win.getByTestId('eyedropper-layer')).toBeVisible()
       await clickAt(win, [0.05, 0.2])
+      await expect(win.getByTestId('grass-swatch')).toHaveAttribute('data-auto', 'false')
       await setRange(win.getByTestId('grass-similarity'), 22)
       await setRange(win.getByTestId('grass-blend'), 11)
       const color = (await win.getByTestId('grass-swatch').getAttribute('data-color')) ?? ''

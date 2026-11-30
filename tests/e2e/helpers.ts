@@ -50,6 +50,22 @@ export interface LaunchOptions {
   tips?: boolean
 }
 
+async function applyTestWindowSize(app: ElectronApplication, win: Page): Promise<void> {
+  const size = (): Promise<string> => win.evaluate(() => `${innerWidth}x${innerHeight}`)
+  for (let i = 0; i < 20; i += 1) {
+    await app.evaluate(({ BrowserWindow }) => {
+      BrowserWindow.getAllWindows()[0]?.setContentSize(1424, 861)
+    })
+    await win.waitForTimeout(150)
+    // Дважды подряд нужный размер: значит, он не откатился.
+    if ((await size()) === '1424x861') {
+      await win.waitForTimeout(150)
+      if ((await size()) === '1424x861') return
+    }
+  }
+  throw new Error(`окно тестов не приняло размер 1424x861: ${await size()}`)
+}
+
 export async function launch(options: LaunchOptions = {}): Promise<{
   app: ElectronApplication
   win: Page
@@ -76,7 +92,9 @@ export async function launch(options: LaunchOptions = {}): Promise<{
     ...(options.tips ? {} : { FLOW_NO_TIPS: '1' }),
     ...options.env
   }
-  const extra = options.args ?? []
+  // Экран Mac шире sRGB (Display P3): без этого цвета на снимке окна не совпадают с цветами видео.
+  const color = process.platform === 'darwin' ? ['--force-color-profile=srgb'] : []
+  const extra = [...color, ...(options.args ?? [])]
   const app = await electron.launch(
     EXE
       ? { executablePath: EXE, args: extra, env }
@@ -87,6 +105,9 @@ export async function launch(options: LaunchOptions = {}): Promise<{
   // Ждём, пока React отрисует интерфейс, повесит обработчики и загрузятся настройки.
   await win.getByTestId('open-video').waitFor()
   await win.locator('.app[data-settings="loaded"]').waitFor()
+  // На Mac окно за краем экрана открывается уже, чем на Windows, и панели перекрывают видео: тестам нужен один
+  // размер. Задаётся после показа окна и проверяется: до показа macOS может вернуть свой.
+  if (process.platform === 'darwin') await applyTestWindowSize(app, win)
   await win.waitForTimeout(100)
   return { app, win, userData, projectsDir }
 }
@@ -231,3 +252,19 @@ export async function crashApp(app: ElectronApplication): Promise<void> {
 /** Подпись сочетания так, как её показывает приложение на этой системе (на Mac: Cmd и Option). */
 export const keyLabel = (text: string): string =>
   process.platform === 'darwin' ? text.replace(/Ctrl/g, 'Cmd').replace(/Alt/g, 'Option') : text
+
+/**
+ * Ждёт конца работы после закрытия окна. Windows: программа выходит. macOS: по правилам системы программа
+ * остаётся запущенной, поэтому ждём, пока не останется ни одного окна.
+ */
+export async function appClosed(app: ElectronApplication): Promise<unknown> {
+  if (process.platform !== 'darwin') return app.waitForEvent('close')
+  const count = (): Promise<number> =>
+    app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)
+  const end = Date.now() + 30_000
+  while ((await count()) > 0) {
+    if (Date.now() > end) throw new Error('окно не закрылось')
+    await new Promise((r) => setTimeout(r, 100))
+  }
+  return undefined
+}

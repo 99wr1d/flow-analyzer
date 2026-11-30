@@ -38,7 +38,7 @@ const H = 360
 const WIDTH = 0.006
 
 const png = async (win: Page, name: string): Promise<Pixels> =>
-  readPng(await win.screenshot(), SHOTS, `styles-px-${name}`)
+  readPng(await win.screenshot({ scale: 'css' }), SHOTS, `styles-px-${name}`)
 const canvasOf = (win: Page) => win.getByTestId('under-canvas')
 
 async function playersProject(ctx: Ctx, title: string): Promise<void> {
@@ -820,7 +820,17 @@ test.describe('световой столб', () => {
       expect(vr(axisTop)).toBeGreaterThan(vr(outside) + 0.1)
       expect(vr(belowFeet)).toBeLessThan(vr(axisMid) - 0.2)
       // Экран = экспорт: яркость на оси столба совпадает с экраном (допуск на сжатие).
-      expect(Math.abs(vr(axisMid) - rIn)).toBeLessThan(0.15)
+      if (process.platform === 'darwin') {
+        // macOS показывает тёмные участки видео чуть светлее, чем их читает ffmpeg, поэтому отношение к фону там
+        // не сравнимо. Сравниваем сам цвет столба на экране и в готовом видео.
+        const screenColor = lit.at(...screenAt(axisMid))
+        const videoColor = rgbOf(exported, axisMid)
+        for (let i = 0; i < 3; i += 1) {
+          expect(Math.abs(screenColor[i] - videoColor[i])).toBeLessThan(20)
+        }
+      } else {
+        expect(Math.abs(vr(axisMid) - rIn)).toBeLessThan(0.15)
+      }
     } finally {
       await ctx.app.close()
     }
@@ -1162,7 +1172,11 @@ test.describe('линии на поле: точки + свечение + про�
         box.x + fx * box.width,
         box.y + fy * box.height
       ]
-      const base = readPng(await win.screenshot(), SHOTS, 'styles-px-pitchline-base')
+      const base = readPng(
+        await win.screenshot({ scale: 'css' }),
+        SHOTS,
+        'styles-px-pitchline-base'
+      )
       await win.getByTestId('tool-arrow').click()
       await win.getByTestId('dash-dotted').click()
       await win.getByTestId('width-2').click()
@@ -1205,7 +1219,11 @@ test.describe('линии на поле: точки + свечение + про�
       for (const n of frames) {
         await seekVideo(win, (n + 0.5) / 25)
         await win.waitForTimeout(400)
-        const shot = readPng(await win.screenshot(), SHOTS, 'styles-px-pitchline-' + n)
+        const shot = readPng(
+          await win.screenshot({ scale: 'css' }),
+          SHOTS,
+          'styles-px-pitchline-' + n
+        )
         onScreen.push(
           reach(
             (x, y) => shot.at(x, y),

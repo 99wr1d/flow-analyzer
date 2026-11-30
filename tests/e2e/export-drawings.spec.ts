@@ -32,7 +32,7 @@ const isDark = ([r, g, b]: [number, number, number]): boolean => r < 80 && g < 8
 const W = 640
 const H = 360
 const shot = (win: Page, name: string): Promise<Buffer> =>
-  win.screenshot({ path: join(SHOTS, `${name}${SUFFIX}.png`) })
+  win.screenshot({ scale: 'css', path: join(SHOTS, `${name}${SUFFIX}.png`) })
 const dialog = (win: Page) => win.getByTestId('export-dialog')
 
 function makeOutDir(): string {
@@ -51,7 +51,8 @@ function ownTemp(): { dir: string; env: Record<string, string> } {
   return { dir, env: { TEMP: dir, TMP: dir } }
 }
 const tempLeftovers = (dir: string): number =>
-  readdirSync(dir).filter((n) => n.startsWith('flow-overlays-') || n.startsWith('flow-export-')).length
+  readdirSync(dir).filter((n) => n.startsWith('flow-overlays-') || n.startsWith('flow-export-'))
+    .length
 
 async function openVideo(ctx: Ctx, video = fixture('cfr25.mp4')): Promise<void> {
   await stubDialog(ctx.app, video)
@@ -125,6 +126,7 @@ test.describe('экспорт с рисунками', () => {
       await seekVideo(win, 2.02)
       const layer = (await win.getByTestId('annotation-layer').boundingBox())!
       await win.screenshot({
+        scale: 'css',
         path: join(SHOTS, `export-drawings-screen${SUFFIX}.png`),
         clip: layer
       })

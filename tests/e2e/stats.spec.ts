@@ -21,7 +21,7 @@ import {
 type Ctx = { app: ElectronApplication; win: Page; userData: string }
 
 const shot = (win: Page, name: string): Promise<Buffer> =>
-  win.screenshot({ path: join(SHOTS, `${name}${SUFFIX}.png`) })
+  win.screenshot({ scale: 'css', path: join(SHOTS, `${name}${SUFFIX}.png`) })
 
 const dialog = (win: Page) => win.getByTestId('stats-dialog')
 const rows = (win: Page) => win.getByTestId('stats-row')

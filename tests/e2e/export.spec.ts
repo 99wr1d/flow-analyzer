@@ -16,13 +16,14 @@ import {
   makeUserData,
   seekVideo,
   stubDialog,
-  keyLabel
+  keyLabel,
+  appClosed
 } from './helpers'
 
 type Ctx = { app: ElectronApplication; win: Page; userData: string }
 
 const shot = (win: Page, name: string): Promise<Buffer> =>
-  win.screenshot({ path: join(SHOTS, `${name}${SUFFIX}.png`) })
+  win.screenshot({ scale: 'css', path: join(SHOTS, `${name}${SUFFIX}.png`) })
 
 const dialog = (win: Page) => win.getByTestId('export-dialog')
 const rows = (win: Page) => win.getByTestId('episode-row')
@@ -444,7 +445,7 @@ test.describe('экспорт клипов', () => {
         .toBeGreaterThanOrEqual(before)
       expect(await win.getByTestId('export-cancel').isVisible()).toBe(true)
 
-      const closed = app.waitForEvent('close')
+      const closed = appClosed(app)
       await closeWindow(app)
       await expect(win.getByTestId('export-close-prompt')).toBeVisible()
       await win.getByTestId('export-close-stop').click()

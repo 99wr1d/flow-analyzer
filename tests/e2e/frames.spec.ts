@@ -96,7 +96,7 @@ test.describe('cfr25.mp4 (25 к/с, контейнер)', () => {
       await expectFrame(win, 25, 32)
       await press(win, 'Shift+ArrowLeft')
       await expectFrame(win, 25, 7)
-      await win.screenshot({ path: join(SHOTS, `e2e-step-frame7${SUFFIX}.png`) })
+      await win.screenshot({ scale: 'css', path: join(SHOTS, `e2e-step-frame7${SUFFIX}.png`) })
     } finally {
       await app.close()
     }
@@ -214,13 +214,19 @@ test.describe('cfr25.mp4 (25 к/с, контейнер)', () => {
       for (let i = 0; i < 10; i++) await press(win, 'ArrowRight')
       await expectFrame(win, 25, 10)
       await expect(time).toHaveText('00:00.4')
-      await transport.screenshot({ path: join(SHOTS, `e2e-transport-time${SUFFIX}.png`) })
+      await transport.screenshot({
+        scale: 'css',
+        path: join(SHOTS, `e2e-transport-time${SUFFIX}.png`)
+      })
 
       await time.click()
       await expect(time).toHaveText('00:00:00:10')
       await expect(win.getByTestId('total-time')).toHaveText('00:00:04:00')
-      await transport.screenshot({ path: join(SHOTS, `e2e-transport-timecode${SUFFIX}.png`) })
-      await win.screenshot({ path: join(SHOTS, `e2e-timecode-full${SUFFIX}.png`) })
+      await transport.screenshot({
+        scale: 'css',
+        path: join(SHOTS, `e2e-transport-timecode${SUFFIX}.png`)
+      })
+      await win.screenshot({ scale: 'css', path: join(SHOTS, `e2e-timecode-full${SUFFIX}.png`) })
 
       // Таймкод обновляется сразу при шаге (клавиши работают, даже когда фокус на кнопке времени).
       await press(win, 'Shift+ArrowRight')
@@ -274,7 +280,7 @@ test.describe('cfr30.webm (30 к/с, оценка)', () => {
       await expectFrame(win, 30, base + 6)
       await press(win, 'Shift+ArrowRight')
       await expectFrame(win, 30, base + 36)
-      await win.screenshot({ path: join(SHOTS, `e2e-webm-estimated${SUFFIX}.png`) })
+      await win.screenshot({ scale: 'css', path: join(SHOTS, `e2e-webm-estimated${SUFFIX}.png`) })
     } finally {
       await app.close()
     }

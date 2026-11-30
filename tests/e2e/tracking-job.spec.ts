@@ -3,7 +3,7 @@
 import { expect, test } from '@playwright/test'
 import type { ElectronApplication, Page } from '@playwright/test'
 import { spawnSync } from 'child_process'
-import { closeWindow, fixture, launch, makeUserData, stubDialog } from './helpers'
+import { closeWindow, fixture, launch, makeUserData, stubDialog, appClosed } from './helpers'
 
 const VIDEO = fixture('players.mp4')
 /** Игрок стандартного сценария заглушки в начале: рамка x 0.30–0.36, y 0.35–0.65. */
@@ -12,6 +12,10 @@ const STUB_ENV = { FLOW_DETECTOR_STUB: '1' }
 
 /** Сколько процессов ffmpeg сейчас читает наше тестовое видео (по командной строке). */
 function ffmpegCount(): number {
+  if (process.platform !== 'win32') {
+    const found = spawnSync('pgrep', ['-f', 'ffmpeg.*players\\.mp4'], { encoding: 'utf8' })
+    return (found.stdout ?? '').split('\n').filter(Boolean).length
+  }
   const script =
     "@(Get-CimInstance Win32_Process -Filter \"Name='ffmpeg.exe'\" | Where-Object { $_.CommandLine -like '*players.mp4*' }).Count"
   const r = spawnSync('powershell', ['-NoProfile', '-Command', script], { encoding: 'utf8' })
@@ -202,7 +206,11 @@ test('закрытие главного окна во время загрузк�
   const { app, win } = await launch({
     env: { FLOW_DETECTOR_BACKEND: 'wasm', FLOW_DETECTOR_LOAD_DELAY_MS: '60000' }
   })
-  const exited = new Promise<void>((resolve) => app.process().once('exit', () => resolve()))
+  // macOS не выходит из программы при закрытии окна: там ждём, пока закроются все окна, включая окно-детектор.
+  const exited =
+    process.platform === 'darwin'
+      ? null
+      : new Promise<void>((resolve) => app.process().once('exit', () => resolve()))
   const windows = (): Promise<number> =>
     app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)
   try {
@@ -217,7 +225,7 @@ test('закрытие главного окна во время загрузк�
         ?.close()
     })
     await Promise.race([
-      exited,
+      exited ?? appClosed(app),
       new Promise((_, reject) => setTimeout(() => reject(new Error('приложение не вышло')), 20_000))
     ])
   } finally {
@@ -296,7 +304,11 @@ test('вопрос «Кто из них ваш?»: ask по IPC, ответ, с�
 
 test('закрытие окна во время слежения: приложение выходит, процессов ffmpeg не остаётся', async () => {
   const { app, win } = await launch({ env: { ...STUB_ENV, FLOW_DETECTOR_STUB_DELAY_MS: '80' } })
-  const exited = new Promise<void>((resolve) => app.process().once('exit', () => resolve()))
+  // macOS не выходит из программы при закрытии окна: там ждём, пока закроются все окна, включая окно-детектор.
+  const exited =
+    process.platform === 'darwin'
+      ? null
+      : new Promise<void>((resolve) => app.process().once('exit', () => resolve()))
   try {
     const id = await prepare(app, win)
     await start(win, id)
@@ -304,7 +316,7 @@ test('закрытие окна во время слежения: приложе
     expect(ffmpegCount()).toBeGreaterThan(0)
     await closeWindow(app)
     await Promise.race([
-      exited,
+      exited ?? appClosed(app),
       new Promise((_, reject) => setTimeout(() => reject(new Error('приложение не вышло')), 20_000))
     ])
     await waitFor(() => ffmpegCount() === 0, 10_000)

@@ -8,7 +8,7 @@ import { APP_VERSION, SHOTS, SUFFIX, launch } from './helpers'
 import { addEpisode, quickOpen } from './startHelpers'
 
 const shot = (win: Page, name: string): Promise<Buffer> =>
-  win.screenshot({ path: join(SHOTS, `${name}${SUFFIX}.png`) })
+  win.screenshot({ scale: 'css', path: join(SHOTS, `${name}${SUFFIX}.png`) })
 
 /** Все файлы журнала одним текстом. */
 function readLogs(userData: string): string {
@@ -157,8 +157,13 @@ test.describe('подсказки первого запуска', () => {
       await expect(win.getByTestId('tip-next')).toHaveText('Готово')
       // Настоящая кнопка «Экспорт» под подсказкой.
       const exportBtn = await boxOf(win, 'export-open')
-      const ring4 = await win.locator('.tip-ring').boundingBox()
-      expect(Math.abs(ring4!.x - (exportBtn.x - 4))).toBeLessThan(3)
+      // Рамка переезжает на кнопку не мгновенно.
+      await expect
+        .poll(async () => {
+          const ring4 = await win.locator('.tip-ring').boundingBox()
+          return Math.abs(ring4!.x - (exportBtn.x - 4))
+        })
+        .toBeLessThan(3)
       await win.getByTestId('tip-next').click()
       await expect(tip).toHaveCount(0)
       expect(settingsOf(userData).onboardingSeen).toBe(true)
@@ -394,7 +399,10 @@ test.describe('сбой окна (main)', () => {
           { timeout: 30_000 }
         )
         .toBe(true)
-      expect(readLogs(userData)).toContain('Процесс окна завершился: crashed')
+      expect(readLogs(userData)).toContain(
+        // macOS сообщает о принудительном сбое окна как «killed», Windows — как «crashed».
+        `Процесс окна завершился: ${process.platform === 'darwin' ? 'killed' : 'crashed'}`
+      )
       expect(readLogs(userData)).toContain('Окно перезагружено после сбоя')
     } finally {
       await app.close()

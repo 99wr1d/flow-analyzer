@@ -95,7 +95,7 @@ test('приложение запускается безопасно и пока
       'writeLog'
     ])
 
-    await win.screenshot({ path: join(SHOTS, `e2e-empty${SUFFIX}.png`) })
+    await win.screenshot({ scale: 'css', path: join(SHOTS, `e2e-empty${SUFFIX}.png`) })
   } finally {
     await app.close()
   }
@@ -154,7 +154,10 @@ for (const file of ['sample.webm', 'sample.mp4']) {
           .poll(async () => (await videoState(win))?.currentTime ?? 0)
           .toBeGreaterThan(0.4)
         await expect(win.getByTestId('play-toggle')).toHaveAttribute('aria-label', 'Пауза')
-        await win.screenshot({ path: join(SHOTS, `e2e-playing-${file}${SUFFIX}.png`) })
+        await win.screenshot({
+          scale: 'css',
+          path: join(SHOTS, `e2e-playing-${file}${SUFFIX}.png`)
+        })
 
         // Pause → время стоит.
         await win.getByTestId('play-toggle').click()
@@ -306,7 +309,7 @@ test('битый файл показывает понятную ошибку и 
     await expect(win.getByTestId('playback-error')).toHaveText(PLAYBACK_ERROR)
     await expect(win.getByTestId('play-toggle')).toBeDisabled()
     await expect(win.getByTestId('file-name')).toHaveText('broken.mp4')
-    await win.screenshot({ path: join(SHOTS, `e2e-error${SUFFIX}.png`) })
+    await win.screenshot({ scale: 'css', path: join(SHOTS, `e2e-error${SUFFIX}.png`) })
   } finally {
     await app.close()
   }
@@ -323,7 +326,7 @@ test('не-видео и несуществующий файл отклоняю�
     await stubDialog(app, join(FIXTURES, 'нет-такого-файла.mp4'))
     await win.getByTestId('open-video').click()
     await expect(win.getByTestId('import-error')).toContainText('Файл не найден')
-    await win.screenshot({ path: join(SHOTS, `e2e-import-error${SUFFIX}.png`) })
+    await win.screenshot({ scale: 'css', path: join(SHOTS, `e2e-import-error${SUFFIX}.png`) })
 
     await win.getByRole('button', { name: 'Закрыть сообщение' }).click()
     await expect(win.getByTestId('import-error')).toHaveCount(0)
@@ -351,7 +354,7 @@ test('отмена диалога ничего не меняет; перетас
       )
     })
     await expect(win.getByText('Отпустите файл, чтобы открыть видео')).toBeVisible()
-    await win.screenshot({ path: join(SHOTS, `e2e-drop${SUFFIX}.png`) })
+    await win.screenshot({ scale: 'css', path: join(SHOTS, `e2e-drop${SUFFIX}.png`) })
 
     // У искусственного File нет пути на диске — должна быть понятная ошибка, а не падение.
     await win.evaluate(() => {

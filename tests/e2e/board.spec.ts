@@ -243,7 +243,7 @@ test.describe('доска', () => {
       await clickField(win, 0.9, 0.1)
       await win.waitForTimeout(300)
       mkdirSync(SHOTS, { recursive: true })
-      await win.screenshot({ path: join(SHOTS, `board-editor${SUFFIX}.png`) })
+      await win.screenshot({ scale: 'css', path: join(SHOTS, `board-editor${SUFFIX}.png`) })
     } finally {
       await app.close()
     }

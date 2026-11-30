@@ -109,7 +109,7 @@ test.describe('эпизоды', () => {
       await expect(win.getByTestId('marks-status')).toHaveText('Начало 00:01.0 · Конец 00:02.5')
       await expect(win.getByTestId('mark-out')).toBeVisible()
       await expect(win.getByTestId('mark-range')).toBeVisible()
-      await win.screenshot({ path: join(SHOTS, `ep-marks${SUFFIX}.png`) })
+      await win.screenshot({ scale: 'css', path: join(SHOTS, `ep-marks${SUFFIX}.png`) })
 
       await win.keyboard.press('Digit6')
       await expect(rows(win)).toHaveCount(1)
@@ -215,7 +215,7 @@ test.describe('эпизоды', () => {
       await expect(rows(win)).toHaveCount(3)
       await win.getByTestId('filter-reset').click()
       await expect(win.locator('.ep-bar--dim')).toHaveCount(0)
-      await win.screenshot({ path: join(SHOTS, `ep-list${SUFFIX}.png`) })
+      await win.screenshot({ scale: 'css', path: join(SHOTS, `ep-list${SUFFIX}.png`) })
 
       // Правка выбранного: «Текущее» для начала и конца, ошибка, заметка.
       await rows(win).nth(1).click() // [1.0, 2.2]
@@ -343,7 +343,7 @@ test.describe('эпизоды', () => {
     const { app, win } = await openFixture()
     try {
       await win.setViewportSize({ width: 1440, height: 900 }).catch(() => undefined)
-      await win.screenshot({ path: join(SHOTS, `ep-empty${SUFFIX}.png`) })
+      await win.screenshot({ scale: 'css', path: join(SHOTS, `ep-empty${SUFFIX}.png`) })
       await seekVideo(win, 0.8)
       await win.keyboard.press('a')
       await dragArrow(win)
@@ -357,13 +357,13 @@ test.describe('эпизоды', () => {
       await win.keyboard.press('i')
       await rows(win).nth(1).click()
       await expect(rows(win)).toHaveCount(3)
-      await win.screenshot({ path: join(SHOTS, `ep-full${SUFFIX}.png`) })
+      await win.screenshot({ scale: 'css', path: join(SHOTS, `ep-full${SUFFIX}.png`) })
       await win
         .getByTestId('tag-panel')
-        .screenshot({ path: join(SHOTS, `ep-tagpanel${SUFFIX}.png`) })
+        .screenshot({ scale: 'css', path: join(SHOTS, `ep-tagpanel${SUFFIX}.png`) })
       await win
         .getByTestId('episode-track')
-        .screenshot({ path: join(SHOTS, `ep-track${SUFFIX}.png`) })
+        .screenshot({ scale: 'css', path: join(SHOTS, `ep-track${SUFFIX}.png`) })
     } finally {
       await app.close()
     }

@@ -31,9 +31,9 @@ import {
 type Ctx = { app: ElectronApplication; win: Page; userData: string; projectsDir: string }
 
 const shot = (win: Page, name: string): Promise<Buffer> =>
-  win.screenshot({ path: join(SHOTS, `tools-${name}${SUFFIX}.png`) })
+  win.screenshot({ scale: 'css', path: join(SHOTS, `tools-${name}${SUFFIX}.png`) })
 const png = async (win: Page, name: string): Promise<ReturnType<typeof readPng>> =>
-  readPng(await win.screenshot(), SHOTS, `tools-px-${name}`)
+  readPng(await win.screenshot({ scale: 'css' }), SHOTS, `tools-px-${name}`)
 
 const tool = (win: Page, id: string) => win.getByTestId(`tool-${id}`)
 const pt = (p: { x: number; y: number }): Frac => [p.x, p.y]
@@ -1185,7 +1185,11 @@ test.describe('экспорт с новыми рисунками', () => {
       await seekVideo(win, 1.5)
       await win.waitForTimeout(300)
       const layer = (await win.getByTestId('annotation-layer').boundingBox())!
-      await win.screenshot({ path: join(SHOTS, `tools-export-screen${SUFFIX}.png`), clip: layer })
+      await win.screenshot({
+        scale: 'css',
+        path: join(SHOTS, `tools-export-screen${SUFFIX}.png`),
+        clip: layer
+      })
 
       const file = await exportWhole(app, win)
       // Кадр результата, где всё видно: время 1.5 с.
@@ -1305,6 +1309,7 @@ test.describe('экспорт с новыми рисунками', () => {
       await win.waitForTimeout(300)
       const layer = (await win.getByTestId('annotation-layer').boundingBox())!
       await win.screenshot({
+        scale: 'css',
         path: join(SHOTS, `tools-export-pitch-screen${SUFFIX}.png`),
         clip: layer
       })

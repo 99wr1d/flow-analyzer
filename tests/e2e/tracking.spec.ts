@@ -34,7 +34,7 @@ const NESTED = fixture('stub-nested.json')
 type Ctx = { app: ElectronApplication; win: Page }
 
 const shot = (win: Page, name: string): Promise<Buffer> =>
-  win.screenshot({ path: join(SHOTS, `${name}${SUFFIX}.png`) })
+  win.screenshot({ scale: 'css', path: join(SHOTS, `${name}${SUFFIX}.png`) })
 
 async function open(
   pattern: string = PATTERN,

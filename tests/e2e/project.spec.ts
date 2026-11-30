@@ -27,13 +27,14 @@ import {
   stubDialog,
   stubSaveDialog,
   videoState,
-  keyLabel
+  keyLabel,
+  appClosed
 } from './helpers'
 
 type Ctx = { app: ElectronApplication; win: Page; userData: string }
 
 const shot = (win: Page, name: string): Promise<Buffer> =>
-  win.screenshot({ path: join(SHOTS, `${name}${SUFFIX}.png`) })
+  win.screenshot({ scale: 'css', path: join(SHOTS, `${name}${SUFFIX}.png`) })
 
 /** Новая пустая папка для проектов и видео (чистится вместе с папками данных). */
 function makeWorkDir(): string {
@@ -586,7 +587,7 @@ test.describe('проекты', () => {
       await closeWindow(app)
       await expect(unsaved(win)).toBeVisible()
       await stubSaveDialog(app, file)
-      const closed = app.waitForEvent('close')
+      const closed = appClosed(app)
       await win.getByTestId('unsaved-save').click()
       await closed
       expect(existsSync(file)).toBe(true)
@@ -602,7 +603,7 @@ test.describe('проекты', () => {
       await seekVideo(other.win, 1)
       await draw(other.win, 'a', [0.2, 0.2], [0.5, 0.5])
       await closeWindow(other.app)
-      const closed = other.app.waitForEvent('close')
+      const closed = appClosed(other.app)
       await other.win.getByTestId('unsaved-discard').click()
       await closed
     } finally {
@@ -613,7 +614,7 @@ test.describe('проекты', () => {
     const clean = await launch()
     try {
       await openFixture(clean)
-      const closed = clean.app.waitForEvent('close')
+      const closed = appClosed(clean.app)
       await closeWindow(clean.app)
       await closed
     } finally {
@@ -637,7 +638,7 @@ test.describe('проекты', () => {
         }, 0)
       })
       await win.waitForTimeout(300)
-      const closed = app.waitForEvent('close')
+      const closed = appClosed(app)
       await closeWindow(app)
       await closed
     } finally {
@@ -744,7 +745,7 @@ test.describe('проекты', () => {
       await draw(win, 'a', [0.2, 0.2], [0.5, 0.5])
       await waitFor(() => recoveryFiles().length === 1)
       await closeWindow(app)
-      const closed = app.waitForEvent('close')
+      const closed = appClosed(app)
       await win.getByTestId('unsaved-discard').click()
       await closed
       expect(recoveryFiles()).toEqual([])

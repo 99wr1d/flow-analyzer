@@ -66,7 +66,7 @@ function makeMovingVideo(
 }
 
 const png = async (win: import('@playwright/test').Page, name: string): Promise<Pixels> =>
-  readPng(await win.screenshot(), SHOTS, `rings-feet-${name}`)
+  readPng(await win.screenshot({ scale: 'css' }), SHOTS, `rings-feet-${name}`)
 
 test.describe('кольца у ног не наезжают на игроков', () => {
   test('белый игрок на бледном газоне: задняя дуга кольца — за ногами, передняя — на траве; экран = готовое видео', async () => {
@@ -97,7 +97,7 @@ test.describe('кольца у ног не наезжают на игроков'
       await expect(win.getByTestId('under-canvas')).toHaveAttribute('data-renderer', 'webgl2')
       await win.waitForTimeout(600)
       const shot = await png(win, 'pale-ring')
-      await win.screenshot({ path: join(SHOTS, `rings-feet-pale${SUFFIX}.png`) })
+      await win.screenshot({ scale: 'css', path: join(SHOTS, `rings-feet-pale${SUFFIX}.png`) })
       // Задняя дуга (верх эллипса) проходит по белым ногам: они остаются белыми.
       const back: Frac = [315 / W, 253.8 / H]
       const front: Frac = [315 / W, 262.2 / H]
@@ -207,7 +207,7 @@ test.describe('кольца у ног не наезжают на игроков'
         )
         expect(Math.abs(cx - leg)).toBeLessThan(4)
       }
-      await win.screenshot({ path: join(SHOTS, `rings-feet-runner${SUFFIX}.png`) })
+      await win.screenshot({ scale: 'css', path: join(SHOTS, `rings-feet-runner${SUFFIX}.png`) })
     } finally {
       await ctx.app.close()
     }
@@ -245,7 +245,7 @@ test.describe('кольца у ног не наезжают на игроков'
       await expect(win.getByTestId('under-canvas')).toHaveAttribute('data-renderer', 'webgl2')
       await win.waitForTimeout(600)
       const shot = await png(win, 'pillar-under')
-      await win.screenshot({ path: join(SHOTS, `rings-feet-pillar${SUFFIX}.png`) })
+      await win.screenshot({ scale: 'css', path: join(SHOTS, `rings-feet-pillar${SUFFIX}.png`) })
       // Корпус игрока (в 1.5 с — x 305..335) внутри столба: не меняется; трава в столбе рядом с ногами — светится.
       const body: Frac = [320 / W, 200 / H]
       const legs: Frac = [320 / W, 250 / H]

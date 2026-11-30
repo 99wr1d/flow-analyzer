@@ -37,7 +37,11 @@ const shot = (
   name: string,
   clip?: { x: number; y: number; width: number; height: number }
 ): Promise<Buffer> =>
-  win.screenshot({ path: join(SHOTS, `animation-${name}${SUFFIX}.png`), ...(clip ? { clip } : {}) })
+  win.screenshot({
+    scale: 'css',
+    path: join(SHOTS, `animation-${name}${SUFFIX}.png`),
+    ...(clip ? { clip } : {})
+  })
 
 const circles = (win: Page): Locator =>
   win.locator('[data-testid="annotation"][data-type="circle"]:not([data-id="poly-draft"])')
@@ -677,7 +681,10 @@ test.describe('анимация рисунков', () => {
           if (!first) first = rect
           expect(rect, `картинка: ${tool} @${w}`).toEqual(first)
           if (tool === 'circle') {
-            await win.screenshot({ path: join(SHOTS, `animation-stylebar-${w}${SUFFIX}.png`) })
+            await win.screenshot({
+              scale: 'css',
+              path: join(SHOTS, `animation-stylebar-${w}${SUFFIX}.png`)
+            })
           }
         }
         // Нарисованный и выбранный круг (панель показывает его значения) картинку тоже не двигает.
@@ -709,7 +716,10 @@ test.describe('анимация рисунков', () => {
       const pop = (await win.getByTestId('grass-popover').boundingBox())!
       expect(pop.x).toBeGreaterThanOrEqual(0)
       expect(pop.x + pop.width).toBeLessThanOrEqual(1100)
-      await win.screenshot({ path: join(SHOTS, `animation-stylebar-grass-1100${SUFFIX}.png`) })
+      await win.screenshot({
+        scale: 'css',
+        path: join(SHOTS, `animation-stylebar-grass-1100${SUFFIX}.png`)
+      })
     } finally {
       await app.close()
     }

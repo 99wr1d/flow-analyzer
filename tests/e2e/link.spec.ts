@@ -24,7 +24,7 @@ type Ctx = { app: ElectronApplication; win: Page; userData: string; projectsDir:
 
 const tool = (win: Page, id: string) => win.getByTestId(`tool-${id}`)
 const shot = (win: Page, name: string): Promise<Buffer> =>
-  win.screenshot({ path: join(SHOTS, `link-${name}${SUFFIX}.png`) })
+  win.screenshot({ scale: 'css', path: join(SHOTS, `link-${name}${SUFFIX}.png`) })
 const world = (x: number, y: number): Frac => {
   const p = project(x, y)
   return [p.x, p.y]

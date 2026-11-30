@@ -2,7 +2,7 @@
 import { expect } from '@playwright/test'
 import type { ElectronApplication, Page } from '@playwright/test'
 import { readFileSync } from 'fs'
-import { fixture, seekVideo } from './helpers'
+import { fixture, seekVideo, stableLayerBox } from './helpers'
 import { createProject } from './startHelpers'
 
 export interface Pt {
@@ -126,4 +126,7 @@ export async function saveCalibration(win: Page): Promise<void> {
   await win.getByTestId('cal-save').click()
   await expect(win.getByTestId('calibration-mode')).toHaveCount(0)
   await expect(win.getByTestId('calibration-item')).toHaveCount(1)
+  // Картинка возвращает полный размер не мгновенно: координаты можно брать, только когда раскладка устоялась.
+  await win.waitForTimeout(250)
+  await stableLayerBox(win)
 }

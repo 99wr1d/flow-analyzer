@@ -318,7 +318,7 @@ test.describe('рисунки поверх видео', () => {
       const tb = (await text.boundingBox())!
       await win.mouse.dblclick(tb.x + tb.width / 2, tb.y + tb.height / 2)
       await expect(win.getByTestId('annotation-text-input')).toHaveValue('Пас в центр')
-      await win.keyboard.press('Control+A')
+      await win.keyboard.press('ControlOrMeta+A')
       await win.keyboard.type('Прессинг')
       await win.keyboard.press('Enter')
       await expect(text).toHaveAttribute('data-text', 'Прессинг')
@@ -347,7 +347,7 @@ test.describe('рисунки поверх видео', () => {
       await win.keyboard.press('Control+z')
       await win.keyboard.press('Control+z') // отмена цвета... проверим, что приложение живо
       await expect(win.getByTestId('annotation-layer')).toBeVisible()
-      await win.screenshot({ path: join(SHOTS, `anno-edit${SUFFIX}.png`) })
+      await win.screenshot({ scale: 'css', path: join(SHOTS, `anno-edit${SUFFIX}.png`) })
     } finally {
       await app.close()
     }
@@ -466,7 +466,7 @@ test.describe('рисунки поверх видео', () => {
       await win.keyboard.type('Прессинг 4-4-2')
       await win
         .getByTestId('annotation-layer')
-        .screenshot({ path: join(SHOTS, `anno-text-edit${SUFFIX}.png`) })
+        .screenshot({ scale: 'css', path: join(SHOTS, `anno-text-edit${SUFFIX}.png`) })
       await win.keyboard.press('Enter')
       // Тёмный текст без подложки.
       await win.keyboard.press('t')
@@ -483,18 +483,22 @@ test.describe('рисунки поверх видео', () => {
       await win.keyboard.press('v')
       await clickPicture(win, [0.69, 0.42])
       await win.waitForTimeout(150)
-      await win.screenshot({ path: join(SHOTS, `anno-scene${SUFFIX}.png`) })
+      await win.screenshot({ scale: 'css', path: join(SHOTS, `anno-scene${SUFFIX}.png`) })
       await win
         .getByTestId('annotation-layer')
-        .screenshot({ path: join(SHOTS, `anno-picture${SUFFIX}.png`) })
+        .screenshot({ scale: 'css', path: join(SHOTS, `anno-picture${SUFFIX}.png`) })
       await win
         .getByTestId('style-bar')
-        .screenshot({ path: join(SHOTS, `anno-stylebar${SUFFIX}.png`) })
-      await win.locator('.timeline').screenshot({ path: join(SHOTS, `anno-timeline${SUFFIX}.png`) })
-      await win.locator('.tool-rail').screenshot({ path: join(SHOTS, `anno-rail${SUFFIX}.png`) })
+        .screenshot({ scale: 'css', path: join(SHOTS, `anno-stylebar${SUFFIX}.png`) })
+      await win
+        .locator('.timeline')
+        .screenshot({ scale: 'css', path: join(SHOTS, `anno-timeline${SUFFIX}.png`) })
+      await win
+        .locator('.tool-rail')
+        .screenshot({ scale: 'css', path: join(SHOTS, `anno-rail${SUFFIX}.png`) })
       await win
         .getByTestId('inspector')
-        .screenshot({ path: join(SHOTS, `anno-inspector${SUFFIX}.png`) })
+        .screenshot({ scale: 'css', path: join(SHOTS, `anno-inspector${SUFFIX}.png`) })
     } finally {
       await app.close()
     }

@@ -5,7 +5,16 @@ import type { Locator, Page } from '@playwright/test'
 import { mkdirSync, readdirSync, statSync } from 'fs'
 import { join } from 'path'
 import { frameRgb, pixelAt, ff } from '../../src/main/ffmpeg/ffmpeg.testkit'
-import { SHOTS, SUFFIX, fixture, launch, makeUserData, seekVideo, stubDialog } from './helpers'
+import {
+  SHOTS,
+  SUFFIX,
+  fixture,
+  launch,
+  makeUserData,
+  seekVideo,
+  stubDialog,
+  stableLayerBox
+} from './helpers'
 import { cardByTitle, seedProject } from './startHelpers'
 import {
   H,
@@ -22,7 +31,7 @@ import {
 import type { Pt } from './pitchHelpers'
 
 const shot = (win: Page, name: string): Promise<Buffer> =>
-  win.screenshot({ path: join(SHOTS, `pitch-${name}${SUFFIX}.png`) })
+  win.screenshot({ scale: 'css', path: join(SHOTS, `pitch-${name}${SUFFIX}.png`) })
 
 /** Рамка залитого круга кольца в пикселях картинки (по SVG). */
 async function discBox(ring: Locator): Promise<{ x: number; y: number; w: number; h: number }> {
@@ -364,6 +373,9 @@ test.describe('разметка поля', () => {
       await win.getByTestId('calibration-edit').click()
       await expect(win.getByTestId('calibration-mode')).toBeVisible()
       await expect(win.getByTestId('cal-pt')).toHaveCount(9)
+      // Режим разметки меняет размер картинки не мгновенно: берём координаты точки после этого.
+      await win.waitForTimeout(250)
+      await stableLayerBox(win)
       const first = win.getByTestId('cal-pt').first().locator('circle').first()
       const fb = (await first.boundingBox())!
       await win.mouse.move(fb.x + fb.width / 2, fb.y + fb.height / 2)
@@ -386,9 +398,13 @@ test.describe('разметка поля', () => {
       await win.getByTestId('cal-cancel').click()
       await win.getByTestId('cal-cancel-discard').click()
       await expect(win.getByTestId('calibration-mode')).toHaveCount(0)
-      const restored = await discBox(ring)
-      expect(Math.abs(restored.x - before.x)).toBeLessThan(0.01)
-      expect(Math.abs(restored.w - before.w)).toBeLessThan(0.01)
+      // После закрытия разметки картинка возвращает свой размер не мгновенно.
+      await expect
+        .poll(async () => {
+          const r = await discBox(ring)
+          return Math.max(Math.abs(r.x - before.x), Math.abs(r.w - before.w))
+        })
+        .toBeLessThan(0.01)
 
       // Правка с сохранением: разметка заменена, а отмена (Ctrl+Z) возвращает прежнюю.
       await win.getByTestId('calibration-edit').click()
@@ -400,11 +416,12 @@ test.describe('разметка поля', () => {
       await win.mouse.up()
       await win.getByTestId('cal-save').click()
       await expect(win.getByTestId('calibration-mode')).toHaveCount(0)
+      await win.waitForTimeout(250)
+      await stableLayerBox(win)
       const edited = await discBox(ring)
       expect(Math.abs(edited.x - before.x) + Math.abs(edited.w - before.w)).toBeGreaterThan(0.5)
       await win.keyboard.press('Control+z')
-      const undone = await discBox(ring)
-      expect(Math.abs(undone.x - before.x)).toBeLessThan(0.01)
+      await expect.poll(async () => Math.abs((await discBox(ring)).x - before.x)).toBeLessThan(0.01)
 
       // Удаление разметки: рисунок на поле прячется, отмена возвращает и разметку, и рисунок.
       await win.getByTestId('calibration-delete').click()
@@ -548,7 +565,11 @@ test.describe('разметка поля', () => {
       await win.getByTestId('tool-select').click()
       await seekVideo(win, 1)
       const layer = await win.getByTestId('annotation-layer').boundingBox()
-      await win.screenshot({ path: join(SHOTS, `pitch-screen${SUFFIX}.png`), clip: layer! })
+      await win.screenshot({
+        scale: 'css',
+        path: join(SHOTS, `pitch-screen${SUFFIX}.png`),
+        clip: layer!
+      })
 
       await stubDialog(app, out)
       await win.getByTestId('export-open').click()

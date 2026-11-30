@@ -11,14 +11,15 @@ import {
   makeUserData,
   seekVideo,
   stubDialog,
-  keyLabel
+  keyLabel,
+  stableLayerBox
 } from './helpers'
 import { createProject, seedProject } from './startHelpers'
 import { W, layerBox, openPitch } from './pitchHelpers'
 import { parseHex, rgbToU, rgbToV } from '../../src/shared/grassKey'
 
 const shot = (win: Page, name: string): Promise<Buffer> =>
-  win.screenshot({ path: join(SHOTS, `polish3-${name}${SUFFIX}.png`) })
+  win.screenshot({ scale: 'css', path: join(SHOTS, `polish3-${name}${SUFFIX}.png`) })
 
 async function box(l: Locator): Promise<{ x: number; y: number; width: number; height: number }> {
   const b = await l.boundingBox()
@@ -35,6 +36,9 @@ async function pointCenter(win: Page, index: number): Promise<{ x: number; y: nu
 async function startCal(win: Page): Promise<void> {
   await win.getByTestId('pitch-calibrate').click()
   await expect(win.getByTestId('calibration-mode')).toBeVisible()
+  // Режим разметки меняет размер картинки не мгновенно.
+  await win.waitForTimeout(250)
+  await stableLayerBox(win)
 }
 
 test.describe('разметка поля: отмена и поле вокруг картинки', () => {

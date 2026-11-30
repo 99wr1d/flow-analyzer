@@ -24,7 +24,8 @@ import {
   seekVideo,
   stubDialog,
   stubSaveDialog,
-  keyLabel
+  keyLabel,
+  appClosed
 } from './helpers'
 import {
   cardByTitle,
@@ -38,7 +39,7 @@ import {
 // Небольшая пауза: переходы цвета у кнопок должны закончиться, иначе на снимке они «наполовину».
 const shot = async (win: Page, name: string): Promise<Buffer> => {
   await win.waitForTimeout(300)
-  return win.screenshot({ path: join(SHOTS, `${name}${SUFFIX}.png`) })
+  return win.screenshot({ scale: 'css', path: join(SHOTS, `${name}${SUFFIX}.png`) })
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -810,7 +811,7 @@ test.describe('стартовый экран', () => {
       await expect(row).toContainText(keyLabel('Ctrl+H'))
       await win.getByTestId('settings-cancel').click()
       await closeWindow(app)
-      await app.waitForEvent('close')
+      await appClosed(app)
     } finally {
       await app.close().catch(() => undefined)
     }
