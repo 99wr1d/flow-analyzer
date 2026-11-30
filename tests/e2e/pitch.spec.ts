@@ -539,6 +539,10 @@ test.describe('разметка поля', () => {
       await drag(win, project(player.x, player.y), project(player.x + 2.5, player.y))
       await win.getByTestId('tool-ruler').click()
       await win.getByTestId('color-ffd60a').click()
+      // Линейка лежит на белой линии штрафной. Новые линейки на поле по умолчанию «под игроками», и тогда
+      // разметка остаётся сверху; здесь проверяется цвет самой линейки, поэтому режим выключен.
+      await win.getByTestId('under-toggle').click()
+      await expect(win.getByTestId('under-toggle')).toHaveAttribute('aria-pressed', 'false')
       const pa = truth.points.penaltyArea
       await drag(win, pa[1].image, pa[2].image)
       await win.getByTestId('tool-select').click()

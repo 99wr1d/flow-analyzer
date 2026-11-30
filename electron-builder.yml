@@ -16,6 +16,9 @@ files:
   - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json,playwright.config.ts,vitest.config.ts}'
   - '!{test-results,playwright-report}/**'
+  # Локальные рабочие папки и служебные файлы разработки: в программу не входят.
+  - '!{.superpowers,tutorial-out,docs}/**'
+  - '!{tsconfig*.tsbuildinfo,.editorconfig,.gitattributes,.prettierrc.yaml,playwright*.config.ts,vitest*.config.ts}'
 asarUnpack:
   - resources/**
   # ffmpeg нельзя запускать из архива app.asar: бинарник распаковывается рядом (путь заменяет src/main/ffmpeg/path.ts).
@@ -56,10 +59,17 @@ nsis:
   multiLanguageInstaller: true
 mac:
   category: public.app-category.video
+  icon: build/icon.png
+  # Архитектура задаётся флагом при сборке (--x64 / --arm64).
+  target: dmg
+  # Подпись ad-hoc (без сертификата Apple): без неё приложение на Apple Silicon не запускается.
+  # С ad-hoc hardened runtime не даёт загрузить Electron Framework, поэтому он выключен.
+  identity: '-'
+  hardenedRuntime: false
   entitlementsInherit: build/entitlements.mac.plist
   notarize: false
 dmg:
-  artifactName: FlowAnalyzer-${version}.${ext}
+  artifactName: FlowAnalyzer-${version}-${arch}.${ext}
 linux:
   target:
     - AppImage

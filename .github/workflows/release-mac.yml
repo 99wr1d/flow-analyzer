@@ -1,0 +1,58 @@
+# Сборка .dmg для macOS. Запускается пушем в ветку mac/**, тегом v* или вручную; ничего не публикует:
+# файл и контрольная сумма кладутся в артефакты запуска. Приложение подписано локально (ad-hoc),
+# без сертификата Apple и без нотаризации (см. docs/RELEASING.md).
+name: Release build (macOS)
+
+on:
+  push:
+    branches: ['mac/**']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Каждая архитектура собирается на своей машине: ffmpeg-static скачивает ffmpeg под процессор сборщика.
+          - arch: x64
+            runner: macos-15-intel
+          - arch: arm64
+            runner: macos-15
+    name: macos (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # build:mac = модель → типы и сборка → список лицензий → electron-builder (DMG).
+      - run: npm run build:mac -- --${{ matrix.arch }}
+      - name: Проверка подписи и ffmpeg
+        run: |
+          app=$(ls -d dist/mac*/FlowAnalyzer.app)
+          codesign --verify --deep --strict --verbose=2 "$app"
+          ffmpeg="$app/Contents/Resources/app.asar.unpacked/node_modules/ffmpeg-static/ffmpeg"
+          file "$ffmpeg"
+          "$ffmpeg" -version
+      - name: Контрольные суммы
+        run: |
+          cd dist
+          shasum -a 256 FlowAnalyzer-*.dmg | tee SHA256SUMS-mac-${{ matrix.arch }}.txt
+      - name: Артефакт
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlowAnalyzer-mac-${{ matrix.arch }}
+          path: |
+            dist/FlowAnalyzer-*.dmg
+            dist/SHA256SUMS-mac-${{ matrix.arch }}.txt
+          if-no-files-found: error
+      # Проверки после выгрузки: если на macOS что-то упадёт, сборку всё равно можно скачать и попробовать.
+      - run: npm run lint
+      - run: npm test
