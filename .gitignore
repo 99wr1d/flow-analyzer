@@ -14,6 +14,7 @@ licenses/THIRD_PARTY_NOTICES.txt
 # Модель детектора: scripts/fetch-models.mjs (в git не хранится)
 resources/models/*.onnx
 tutorial-out/
+*.tsbuildinfo
 
 # Черновики агента, не часть проекта.
 .superpowers/
